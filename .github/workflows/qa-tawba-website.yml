@@ -9,12 +9,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     env:
-      DRAFT: 79a2ec8bf92ac194fa8bd8e1346928964a047bec
-      DRAFT_TREE: 4c2af8394e538af48b07ffe8fe570a7aa9a50893
+      DRAFT: a7348354c4157066b813866ff5d4e67c69c17f81
+      DRAFT_TREE: e0f51eaf5925855b346e5a66b32d13e34aedbb3c
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          ref: 79a2ec8bf92ac194fa8bd8e1346928964a047bec
+          ref: a7348354c4157066b813866ff5d4e67c69c17f81
           persist-credentials: false
       - name: Verify exact website and launch a local preview
         run: |
@@ -73,13 +73,33 @@ jobs:
                   await page.goto(origin+'/tawba/',{waitUntil:'networkidle'});
                   const toggle=page.getByRole('button',{name:'Toggle navigation'});await toggle.click();
                   assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+                  const cover=await page.locator('nav').evaluate(e=>{const r=e.getBoundingClientRect();return {top:r.top,left:r.left,right:r.right,bottom:r.bottom,vw:innerWidth,vh:innerHeight,atBottom:e.contains(document.elementFromPoint(8,innerHeight-8)),color:getComputedStyle(e).backgroundColor};});
+                  assert.ok(cover.top<=1&&cover.left<=1&&cover.right>=width-1&&cover.bottom>=cover.vh-1&&cover.atBottom,JSON.stringify(cover));
+                  assert.notEqual(cover.color,'rgba(0, 0, 0, 0)');
+                  await page.keyboard.press('Escape');assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+                  await toggle.click();assert.equal(await toggle.getAttribute('aria-expanded'),'true');
                   await shot('menu-open');
                   await page.locator('nav').getByRole('link',{name:'Support',exact:true}).click();
                   await page.waitForURL(origin+'/tawba/support/');result.menus.push({width,destination:page.url().slice(origin.length)});
                 }
+                if(width===390){
+                  await page.setViewportSize({width:640,height:320});
+                  await page.goto(origin+'/tawba/',{waitUntil:'networkidle'});
+                  const toggle=page.getByRole('button',{name:'Toggle navigation'});await toggle.click();
+                  const nav=page.locator('nav');const last=nav.getByRole('link',{name:'Sari3 LLC',exact:true});
+                  await last.scrollIntoViewIfNeeded();
+                  const end=await nav.evaluate(e=>({scroll:e.scrollTop,view:e.clientHeight,total:e.scrollHeight,covered:e.contains(document.elementFromPoint(8,innerHeight-8))}));
+                  assert.ok(end.scroll>0&&end.view<=320&&end.total>end.view&&end.covered,JSON.stringify(end));
+                  const lastBox=await last.boundingBox();assert.ok(lastBox.y>=0&&lastBox.y+lastBox.height<=321);
+                  await page.screenshot({path:path.join(output,'menu-open-landscape-640.png'),animations:'disabled'});result.captures.push('menu-open-landscape-640.png');result.landscape=end;
+                }
+                if(width===1280){
+                  assert.equal(await page.getByRole('button',{name:'Toggle navigation'}).isVisible(),false);
+                  assert.ok(await page.locator('nav').getByRole('link',{name:'Privacy',exact:true}).isVisible());
+                }
                 await context.close();
               }
-              assert.deepEqual(result.errors,[]);assert.equal(result.pages.length,15);assert.equal(result.captures.length,47);
+              assert.deepEqual(result.errors,[]);assert.equal(result.pages.length,15);assert.equal(result.captures.length,48);
               fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(result,null,2)+'\n');
               console.log(JSON.stringify(result));
             }finally{await browser.close();}
@@ -91,7 +111,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: tawba-website-79a2ec8b
+          name: tawba-website-a7348354
           path: evidence/
           if-no-files-found: warn
           retention-days: 14
