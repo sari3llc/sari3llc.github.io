@@ -1,0 +1,97 @@
+name: Review Tawba website draft
+on:
+  push:
+    branches: ['codex/qa-tawba-site-79a2ec8b']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      DRAFT: 79a2ec8bf92ac194fa8bd8e1346928964a047bec
+      DRAFT_TREE: 4c2af8394e538af48b07ffe8fe570a7aa9a50893
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: 79a2ec8bf92ac194fa8bd8e1346928964a047bec
+          persist-credentials: false
+      - name: Verify exact website and launch a local preview
+        run: |
+          test "$(git rev-parse HEAD)" = "$DRAFT"
+          test "$(git rev-parse HEAD^{tree})" = "$DRAFT_TREE"
+          google-chrome --version
+          mkdir -p "$RUNNER_TEMP/tawba-qa" "$GITHUB_WORKSPACE/evidence"
+          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/tawba-qa" playwright-core@1.63.0
+      - name: Render the five pages and check mobile navigation
+        run: |
+          set -euo pipefail
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE" >"$RUNNER_TEMP/draft-http.log" 2>&1 &
+          server=$!; trap 'kill "$server"' EXIT
+          cd "$RUNNER_TEMP/tawba-qa"
+          cat > render.cjs <<'JAVASCRIPT'
+          const {chromium}=require('playwright-core');
+          const fs=require('node:fs');
+          const path=require('node:path');
+          const assert=require('node:assert/strict');
+          const output=path.join(process.env.GITHUB_WORKSPACE,'evidence');
+          const origin='http://127.0.0.1:4173';
+          const pages=[
+            ['home','/tawba/','Designed around privacy'],
+            ['privacy','/tawba/privacy/','Private iCloud backups'],
+            ['choices','/tawba/privacy-choices/','Private iCloud backup and widgets'],
+            ['terms','/tawba/terms/','Availability and changes'],
+            ['support','/tawba/support/','Can I go through setup again without losing my records?']
+          ];
+          async function run(){
+            const browser=await chromium.launch({channel:'chrome',headless:true});
+            const result={draft:process.env.DRAFT,tree:process.env.DRAFT_TREE,chrome:browser.version(),captures:[],pages:[],menus:[],errors:[]};
+            try{
+              for(const width of [320,390,1280]){
+                const context=await browser.newContext({viewport:{width,height:width<1000?844:900},deviceScaleFactor:1});
+                const page=await context.newPage();
+                page.on('pageerror',e=>result.errors.push(String(e)));
+                page.on('requestfailed',r=>result.errors.push(r.method()+' '+r.url()));
+                page.on('response',r=>{if(r.status()>=400)result.errors.push(r.status()+' '+r.url());});
+                const shot=async(key,opts={})=>{const name=key+'-'+width+'.png';await page.screenshot({path:path.join(output,name),animations:'disabled',...opts});result.captures.push(name);};
+                for(const [name,route,section] of pages){
+                  const response=await page.goto(origin+route,{waitUntil:'networkidle'});
+                  assert.equal(response.status(),200);
+                  await page.evaluate(()=>document.fonts.ready);
+                  assert.equal(await page.locator('h1').count(),1);
+                  assert.equal(await page.locator('main').count(),1);
+                  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://sari3.io'+route);
+                  const sizes=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight}));
+                  assert.equal(sizes.viewport,width);assert.ok(sizes.document<=width,'overflow: '+route+' '+width);
+                  result.pages.push({name,width,...sizes});
+                  await shot(name+'-top'); await shot(name+'-full',{fullPage:true});
+                  const heading=page.getByRole('heading',{name:section,exact:true});
+                  await heading.evaluate(e=>e.closest('section').scrollIntoView({block:'center',behavior:'instant'}));
+                  await shot(name+'-detail');
+                }
+                if(width<1000){
+                  await page.goto(origin+'/tawba/',{waitUntil:'networkidle'});
+                  const toggle=page.getByRole('button',{name:'Toggle navigation'});await toggle.click();
+                  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+                  await shot('menu-open');
+                  await page.locator('nav').getByRole('link',{name:'Support',exact:true}).click();
+                  await page.waitForURL(origin+'/tawba/support/');result.menus.push({width,destination:page.url().slice(origin.length)});
+                }
+                await context.close();
+              }
+              assert.deepEqual(result.errors,[]);assert.equal(result.pages.length,15);assert.equal(result.captures.length,47);
+              fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(result,null,2)+'\n');
+              console.log(JSON.stringify(result));
+            }finally{await browser.close();}
+          }
+          run().catch(e=>{console.error(e);process.exitCode=1;});
+          JAVASCRIPT
+          node render.cjs
+      - name: Save visual evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tawba-website-79a2ec8b
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 14
