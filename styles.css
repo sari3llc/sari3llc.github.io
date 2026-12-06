@@ -217,6 +217,9 @@ img { display: block; max-width: 100%; }
   .menu-toggle[aria-expanded="true"] span:not(.sr-only):nth-child(3) { transform: translateY(-3.5px) rotate(-45deg); }
   .site-nav { position: fixed; inset: 0; z-index: 21; padding: 110px 24px 40px; display: none; flex-direction: column; align-items: flex-start; gap: 22px; color: var(--white); background: var(--navy); font-size: 26px; }
   .site-nav[data-open="true"] { display: flex; }
+  /* Let the open Tawba menu use the viewport as its fixed containing block. */
+  .tawba-page.menu-open .site-header { backdrop-filter: none; }
+  .tawba-page .site-nav[data-open="true"] { overflow-y: auto; }
   .site-nav .nav-cta { padding: 0; background: transparent; }
   .menu-toggle[aria-expanded="true"] span:not(.sr-only) { background: var(--white); }
   .hero { min-height: auto; grid-template-columns: 1fr; gap: 35px; }
