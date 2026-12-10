@@ -147,19 +147,38 @@ export function buildKitchen(THREE,model,mats) {
     for(const end of [left+.1,right-.1])wire(exterior,'chrome',[[end,2.58,1.25],[end,2.91,1.94]],.011);
     for(const dx of [-w*.28,w*.28])shade(exterior,m+dx,1.78,2.67);
   }
-  // End wall has a distinct personnel door.
-  p(shellEnds,'shell',3.05,1.92,0,.07,2.5,2.4);
-  p(shellEnds,'shell',-3.05,1.92,-.95,.07,2.5,.43);
-  p(shellEnds,'shell',-3.05,1.92,.76,.07,2.5,.91);
-  p(shellEnds,'shell',-3.05,2.95,-.15,.07,.43,1.35);
-  p(shellEnds,'dark',-3.105,1.58,-.18,.08,1.81,.91);
-  p(shellEnds,'frame',-3.155,1.61,-.18,.045,1.87,.96);
-  p(shellEnds,'dark',-3.17,1.60,-.18,.02,1.73,.84);
-  p(shellEnds,'chrome',-3.20,1.57,-.48,.035,.025,.13);
-  p(shellEnds,'glass',-3.205,2.16,-.18,.021,.25,.43);
-  for(let z=-1.05;z<1.12;z+=.20){
-    p(shellEnds,'frame',3.10,1.9,z,.04,2.4,.035);
-    if(z<-.74||z>.38)p(shellEnds,'frame',-3.10,1.9,z,.04,2.4,.035);
+  // Personnel door: the end wall is divided around an actual rectangular
+  // opening. The jambs, sill, slab and header share one measured datum.
+  const doorZ=-.17, doorHalf=.50;
+  const doorLeft=doorZ-doorHalf, doorRight=doorZ+doorHalf;
+  const wallZMin=-1.205, wallZMax=1.205;
+  const wallBottom=.67, wallTop=3.17, openingTop=2.64;
+  p(shellEnds,'shell',3.05,1.92,0,.07,2.5,2.41);
+  // Full-height wall to either side of the personnel-door opening.
+  p(shellEnds,'shell',-3.05,1.92,(wallZMin+doorLeft)/2,.07,2.5,doorLeft-wallZMin);
+  p(shellEnds,'shell',-3.05,1.92,(doorRight+wallZMax)/2,.07,2.5,wallZMax-doorRight);
+  // Close the header above the doorway to exactly the surrounding wall top.
+  p(shellEnds,'shell',-3.05,(openingTop+wallTop)/2,doorZ,.07,wallTop-openingTop,doorHalf*2);
+  // Steel door frame: continuous jambs, aligned header and threshold.
+  const doorGroup=new THREE.Group();doorGroup.name='Personnel door assembly';shellEnds.add(doorGroup);
+  p(doorGroup,'frame',-3.117,1.625,doorLeft,.07,2.00,.065);
+  p(doorGroup,'frame',-3.117,1.625,doorRight,.07,2.00,.065);
+  p(doorGroup,'frame',-3.117,2.60,doorZ,.07,.07,1.065);
+  p(doorGroup,'brushed',-3.112,.62,doorZ,.13,.055,.96);
+  // The slab sits a little behind the exterior-facing frame, not in front of it.
+  p(doorGroup,'dark',-3.090,1.605,doorZ,.052,1.88,.88,{name:'Flush steel personnel door'});
+  p(doorGroup,'metal',-3.122,.86,doorZ,.008,.28,.78,{name:'Door kickplate'});
+  p(doorGroup,'frame',-3.128,2.10,doorZ,.012,.032,.77,{name:'Door stiffener'});
+  p(doorGroup,'chrome',-3.141,1.58,doorZ-.32,.026,.028,.13,{name:'Door lever'});
+  p(doorGroup,'glass',-3.135,2.24,doorZ,.014,.20,.33,{name:'Vision panel'});
+  // Corrugations stop at the cutout, but continue uninterrupted above the header.
+  for(let z=-1.08;z<1.18;z+=.20){
+    p(shellEnds,'frame',3.10,1.92,z,.04,2.41,.035);
+    if(z<doorLeft-.06 || z>doorRight+.06){
+      p(shellEnds,'frame',-3.10,1.92,z,.04,2.41,.035);
+    } else {
+      p(shellEnds,'frame',-3.10,(openingTop+wallTop)/2,z,.04,wallTop-openingTop,.035);
+    }
   }
   // Roof is removed for cutaway or top-plan views.
   p(roof,'shell',0,3.29,0,6.13,.12,2.49,{cast:true});
