@@ -1,379 +1,98 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Container Kitchen Concept Viewer</title>
-<style>
-:root { color-scheme:light dark; --font-size-base:14px; --background:light-dark(#ffffff,#18191c); --foreground:light-dark(#24262b,#eceef2); --card:var(--background); --card-foreground:var(--foreground); --muted:light-dark(#e6e8eb,#34363d); --muted-foreground:light-dark(#585e67,#b4bac5); --secondary:light-dark(#f0f1f3,#24262c); --primary:light-dark(#272b31,#e5e8ed); --primary-foreground:light-dark(#ffffff,#1d2025); --border:light-dark(#d3d7de,#444951); --accent:light-dark(#eef1f4,#353942); --accent-foreground:var(--foreground); --viz-series-1:light-dark(#3879b8,#7db5ed); --viz-series-2:light-dark(#40817c,#81c0b8); --viz-series-3:light-dark(#a87437,#d8aa74); }
-* { box-sizing:border-box; }
-body { margin:0; background:var(--background); color:var(--foreground); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:var(--font-size-base); line-height:1.5; }
-main { max-width:960px; margin:0 auto; padding:28px 24px 40px; }
-h2,h3 { font-weight:500; font-size:1.25em; line-height:1.3; }
-.text-small { font-size:.857142857em; }.text-muted { color:var(--muted-foreground); }.tabular-nums { font-variant-numeric:tabular-nums; }
-.btn { appearance:none; font:inherit; line-height:1.35; background:transparent; color:var(--foreground); border:1px solid var(--border); border-radius:7px; padding:8px 12px; min-height:38px; cursor:pointer; }
-.btn:hover { background:var(--accent); }.btn[aria-pressed="true"] { background:var(--primary); color:var(--primary-foreground); border-color:var(--primary); }
-.form-label { font-size:inherit; font-weight:400; }.form-select { appearance:auto; font:inherit; color:var(--foreground); background:var(--background); padding:8px 10px; border:1px solid var(--border); border-radius:7px; width:100%; min-height:38px; }
-button:focus-visible,select:focus-visible { outline:2px solid var(--viz-series-1); outline-offset:3px; }
-.cursor-interaction { cursor:grab; }.cursor-interaction:active { cursor:grabbing; }
-.assumptions { margin-top:28px; border-top:1px solid var(--border); padding-top:18px; }.assumptions h3 { margin:0 0 10px; }.assumptions p { margin:8px 0; }.assumptions ul { margin:10px 0; padding-left:20px; }.assumptions li { margin:6px 0; }
-@media(max-width:480px) { main { padding:20px 12px 28px; } .btn,.form-select { min-height:44px; } .form-select { font-size:16px; } }
-main {max-width:1080px}
-#kitchen-concepts-v1 .kc-scene {background:radial-gradient(circle at 50% 40%,#f4f7f8,#e0e6e9);border:1px solid #d5dbdf;border-radius:14px}
-#kitchen-concepts-v1 .kc-ground{stroke:#aab5bb}
-@media (prefers-color-scheme: dark){#kitchen-concepts-v1 .kc-scene{background:radial-gradient(circle at 50% 40%,#323b42,#1c232a)}}
-</style></head><body><main>
-<div id="kitchen-concepts-v1">
-  <style>
-    #kitchen-concepts-v1 { display:grid; gap:calc(var(--font-size-base) * 1); color:var(--foreground); }
-    #kitchen-concepts-v1 .kc-heading { display:grid; gap:calc(var(--font-size-base) * .25); padding-right:90px; }
-    #kitchen-concepts-v1 .kc-heading h2, #kitchen-concepts-v1 p { margin:0; }
-    #kitchen-concepts-v1 .kc-controls { display:flex; flex-wrap:wrap; gap:calc(var(--font-size-base) * .5); align-items:center; }
-    #kitchen-concepts-v1 .kc-field { display:grid; gap:calc(var(--font-size-base) * .25); flex:1 1 180px; min-width:0; }
-    #kitchen-concepts-v1 .kc-scene { display:block; width:100%; height:430px; overflow:hidden; touch-action:none; user-select:none; }
-    #kitchen-concepts-v1 .kc-scene[data-view="plan"] { height:260px; }
-    #kitchen-concepts-v1 .kc-scene text { fill:var(--foreground); font-size:12px; font-weight:400; }
-    #kitchen-concepts-v1 .kc-detail { min-height:calc(var(--font-size-base) * 3); }
-    #kitchen-concepts-v1 .kc-caption { display:flex; flex-wrap:wrap; gap:calc(var(--font-size-base) * .5); justify-content:space-between; }
-    #kitchen-concepts-v1 .kc-foot { display:grid; gap:calc(var(--font-size-base) * .25); }
-    #kitchen-concepts-v1 .kc-face { stroke:color-mix(in srgb,var(--foreground) 24%,transparent); stroke-width:.65; stroke-linejoin:round; }
-    #kitchen-concepts-v1 .kc-face[data-selected="true"] { stroke:var(--viz-series-1); stroke-width:1.5; }
-    #kitchen-concepts-v1 .kc-ground { stroke:var(--border); stroke-width:.6; fill:none; }
-    #kitchen-concepts-v1 .kc-dim { stroke:var(--muted-foreground); stroke-width:.8; fill:none; }
-    @media (max-width:420px) { #kitchen-concepts-v1 .kc-scene { height:360px; } #kitchen-concepts-v1 .kc-scene[data-view="plan"] { height:190px; } }
-  </style>
-  <div class="kc-heading">
-    <h2>Explore the modular kitchen concepts</h2>
-    <p class="text-small text-muted">Rotate the models on your phone. Choose realistic or monotone materials, interior cutaway, exterior and plan views.</p>
-  </div>
-  <div class="kc-controls" role="group" aria-label="Kitchen model">
-    <button type="button" class="btn" data-model="A" aria-pressed="true">A · Coffee kiosk</button>
-    <button type="button" class="btn" data-model="B" aria-pressed="false">B · Hot kitchen</button>
-  </div>
-  <div class="kc-controls">
-    <label class="form-label kc-field">View
-      <select class="form-select" data-view>
-        <option value="cutaway">Cutaway</option>
-        <option value="exterior">Exterior</option>
-        <option value="plan">Top plan</option>
-      </select>
-    </label>
-    <label class="form-label kc-field">Finish appearance
-      <select class="form-select" data-finish><option value="realistic">Realistic materials</option><option value="monotone">Monotone study</option></select>
-    </label>
-    <label class="form-label kc-field">Inspect a component
-      <select class="form-select" data-inspect aria-describedby="kc-detail-v1"></select>
-    </label>
-  </div>
-  <svg class="kc-scene cursor-interaction" data-scene role="img" aria-labelledby="kc-scene-title-v1 kc-scene-desc-v1">
-    <title id="kc-scene-title-v1">Coffee kiosk, preliminary three-dimensional cutaway</title>
-    <desc id="kc-scene-desc-v1">Illustrative 20 by 8 by 9.5 foot container kitchen. Drag to rotate, or use the rotation buttons. Choose a component from the inspect control for its description. Equipment and clearances are unverified.</desc>
-    <g data-ground></g><g data-faces></g><g data-dimensions></g>
-  </svg>
-  <div class="kc-caption">
-    <div class="kc-controls" role="group" aria-label="Rotate concept">
-      <button type="button" class="btn" data-rotate="-1" aria-label="Rotate concept left">Rotate left</button>
-      <button type="button" class="btn" data-rotate="1" aria-label="Rotate concept right">Rotate right</button>
-    </div>
-    <span class="text-small text-muted" data-hover>Drag to orbit · Select a component to inspect</span>
-  </div>
-  <p class="kc-detail text-small" data-detail id="kc-detail-v1" aria-live="polite"></p>
-  <div class="kc-foot">
-    <p>Nominal shell: <span class="tabular-nums">20 × 8 × 9.5 ft</span></p>
-    <p>Concept target: <span class="tabular-nums">$150k–$180k per kitchen, including appliances</span></p>
-    <p class="text-small text-muted">Appliances are intended to be included. Delivery, installation and the optional restroom are separately scoped until quoted.</p>
-    <p class="text-small text-muted">Appliances are placeholders. Layout, utility loads and clearances are unverified. Illustrative concept only; not approved for construction or available to order.</p>
-  </div>
-  <script>
-  (() => {
-    const root = document.getElementById('kitchen-concepts-v1');
-    if (!root) return;
-    const scene = root.querySelector('[data-scene]');
-    const faceLayer = root.querySelector('[data-faces]');
-    const groundLayer = root.querySelector('[data-ground]');
-    const dimensionLayer = root.querySelector('[data-dimensions]');
-    const viewControl = root.querySelector('[data-view]');
-    const inspect = root.querySelector('[data-inspect]');
-    const finishControl = root.querySelector('[data-finish]');
-    const detail = root.querySelector('[data-detail]');
-    const hoverLabel = root.querySelector('[data-hover]');
-    const title = root.querySelector('#kc-scene-title-v1');
-    const NS = 'http://www.w3.org/2000/svg';
-    let model = 'A', view = 'cutaway', finish = 'realistic', yaw = -0.48, elevation = 0.58, selected = 'shell';
-    let pointer = null, dragged = false, components = [], boxes = [], animation = 0;
-    const monochromeMaterials = {
-      shell:'var(--muted)', floor:'var(--secondary)', steel:'color-mix(in srgb,var(--foreground) 17%,var(--background))',
-      dark:'color-mix(in srgb,var(--foreground) 56%,var(--background))', glass:'color-mix(in srgb,var(--viz-series-1) 19%,var(--background))',
-      work:'color-mix(in srgb,var(--foreground) 11%,var(--background))', water:'color-mix(in srgb,var(--viz-series-2) 22%,var(--background))',
-      hot:'color-mix(in srgb,var(--viz-series-3) 25%,var(--background))', beverage:'color-mix(in srgb,var(--viz-series-1) 22%,var(--background))'
-    };
-    const appearance = {
-      shell:'#404950', floor:'#767e83', steel:'#c4d0d6', dark:'#26343a', glass:'#9dc5d5', work:'#aebcc2', water:'#69afbd',hot:'#41484d',beverage:'#344e64'
-    };
-    const textureColors = {
-      shell:['#414950','#606b73'], floor:['#7d8587','#a2a9a9'],steel:['#b5c3ca','#e4edf0'],dark:['#333b42','#565f66'],glass:['#9fc5d7','#e1f0f5'],work:['#c3cacf','#eff2f4'],water:['#78b8c6','#c1e3e8'],hot:['#484f56','#767d84'],beverage:['#344c5f','#67849a']
-    };
-    const descriptions = {
-      shell:['Container shell','Nominal 20 × 8 × 9.5 ft exterior. Wall build-up, reinforcement, finished interior and transport envelope remain to be engineered.'],
-      windows:['Service openings','Window locations are illustrative. Opening reinforcement, counter accessibility and the site service arrangement need design review.'],
-      entry:['Staff entry','Illustrative end entry. Door dimensions, approach, circulation and accessibility remain to be verified.'],
-      work:['Preparation and counters','Illustrative work surfaces. Food preparation, storage, cleaning and circulation requirements depend on the actual menu.'],
-      wash:['Warewashing and handwashing','Placeholder sink zones; fixtures, drainboards, indirect waste, hot-water demand and clearances need a coordinated plan.'],
-      coffee:['Espresso station','Espresso machine and grinders are visual placeholders. The final equipment specification and sourcing remain unresolved.'],
-      refrigeration:['Refrigeration','Illustrative refrigerated storage. Capacity, equipment dimensions, heat rejection and electrical loads are unverified.'],
-      ice:['Ice equipment','Illustrative ice-maker zone. Output, storage, drainage and water treatment depend on the beverage program.'],
-      oven:['Ventless oven','The source proposes a ventless oven. A particular listed appliance and the intended menu need review before adoption.'],
-      cookline:['Cooking equipment','Range, griddle and fryer blocks illustrate a possible cookline. Equipment selection, fuel demand and menu suitability are unverified.'],
-      hood:['Hood and suppression','The source proposes an eight-foot Type I hood, makeup air and fire suppression. The shown arrangement is illustrative, with no verified airflow or clearance claims.'],
-      services:['Building services','Electrical, plumbing, hot water and cooling are proposed systems. Actual loads, connections, access and site requirements are pending engineering.']
-    };
-    const svg = (tag, attrs = {}) => { const el=document.createElementNS(NS,tag); for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,String(v)); return el; };
-    // Every pattern is attached to the same SVG as the three-dimensional geometry.
-    // Changing styles therefore changes the *rotatable model*, not a nearby photograph.
-    const defs=svg('defs');
-    Object.entries(textureColors).forEach(([type, shades]) => {
-      const pattern=svg('pattern',{id:'mat-'+type,patternUnits:'userSpaceOnUse',width:24,height:24});
-      pattern.appendChild(svg('rect',{x:0,y:0,width:24,height:24,fill:shades[0]}));
-      if(type==='shell'){
-        for(let x=0;x<=24;x+=8){pattern.appendChild(svg('path',{d:'M'+x+' 0V24',stroke:shades[1],'stroke-width':2.1,opacity:.66}));}
-      }else if(type==='floor'){
-        pattern.appendChild(svg('path',{d:'M0 0H24M0 12H24M12 0V12M0 12V24',stroke:shades[1],'stroke-width':.7,opacity:.33}));
-      }else if(type==='steel'||type==='work'){
-        for(let y=3;y<24;y+=6)pattern.appendChild(svg('path',{d:'M0 '+y+'H24',stroke:shades[1],'stroke-width':1,opacity:.46}));
-      }else if(type==='glass'){
-        pattern.appendChild(svg('path',{d:'M-3 21L21 -3M5 27L29 3',stroke:shades[1],'stroke-width':2,opacity:.52}));
-      }else if(type==='water'){
-        pattern.appendChild(svg('path',{d:'M0 8Q6 3 12 8T24 8M0 18Q6 13 12 18T24 18',fill:'none',stroke:shades[1],'stroke-width':1.2,opacity:.7}));
-      }else{
-        pattern.appendChild(svg('path',{d:'M0 12H24',stroke:shades[1],'stroke-width':1,opacity:.25}));
-      }
-      defs.appendChild(pattern);
-    });
-    scene.insertBefore(defs,scene.firstChild);
-    const box = (id,x,y,z,w,d,h,material='steel') => boxes.push({id,x,y,z,w,d,h,material});
-    function counter(id,x,y,w,d=2) { box(id,x,y,.5,w,d,2.45,'work'); box(id,x-.02,y-.02,2.95,w+.04,d+.04,.12,'steel'); }
-    function sink(x,y,w,id='wash') {
-      counter(id,x,y,w,2);
-      box(id,x+.12,y+.14,3.08,Math.max(.25,w-.24),1.5,.06,'dark');
-      box(id,x+.2,y+.24,3.14,Math.max(.2,w-.4),1.26,.03,'water');
-      box(id,x+w*.5,y+1.7,3.08,.06,.06,.7,'steel');
-      box(id,x+w*.5,y+1.42,3.72,.06,.34,.06,'steel');
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Interactive 3D concepts of 20-foot modular commercial kitchen models. Explore exterior, cutaway, interior, and floor plan in real time.">
+  <title>Modular Kitchen Studio — Interactive 3D Concepts</title>
+  <link rel="stylesheet" href="./styles.css?v=2">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
     }
-    function windowsForModel() { return model==='A' ? [{x:3,w:5},{x:12,w:5}] : [{x:6,w:6}]; }
-    function makeGeometry() {
-      boxes=[];
-      const roof = view==='exterior', fullWall = view==='exterior', top = view==='plan';
-      box('shell',0,0,0,20,8,.42,'floor');
-      const backHeight = top ? .32 : fullWall ? 9.08 : 4.0;
-      box('shell',0,7.78,.42,20,.22,backHeight,'shell');
-      box('shell',19.78,0,.42,.22,8,top?.32:fullWall?9.08:1.0,'shell');
-      const frontWindows = windowsForModel();
-      if (fullWall) {
-        box('shell',0,0,.42,20,.22,2.58,'shell');
-        box('shell',0,0,6,20,.22,3.5,'shell');
-        let cursor=0;
-        frontWindows.forEach(win=>{ if(win.x>cursor)box('shell',cursor,0,3,win.x-cursor,.22,3,'shell'); cursor=win.x+win.w; });
-        if(cursor<20)box('shell',cursor,0,3,20-cursor,.22,3,'shell');
-        frontWindows.forEach(win=>{
-          box('windows',win.x,.06,3,win.w,.08,3,'glass');
-          box('windows',win.x,0,3,.08,.25,3,'dark');
-          box('windows',win.x+win.w-.08,0,3,.08,.25,3,'dark');
-          box('windows',win.x+win.w*.5-.04,0,3,.08,.25,3,'dark');
-          box('windows',win.x,0,5.9,win.w,.25,.1,'dark');
-        });
-        box('shell',0,0,.42,.22,2.5,9.08,'shell');
-        box('shell',0,5.5,.42,.22,2.5,9.08,'shell');
-        box('shell',0,2.5,7.3,.22,3,2.2,'shell');
-        box('entry',.04,2.52,.45,.12,2.96,6.82,'steel');
-        box('entry',-.05,2.8,3.35,.16,.32,.08,'dark');
-        box('shell',0,0,9.28,20,8,.22,'shell');
-        for(let i=.5;i<20;i+=.62) {
-          box('shell',i,0,9.5,.09,8,.035,'steel');
-          const inWindow=frontWindows.some(w=>i>w.x&&i<w.x+w.w);
-          box('shell',i,-.025,.6,.08,.05,2.3,'steel');
-          box('shell',i,-.025,6.12,.08,.05,3.05,'steel');
-          if(!inWindow)box('shell',i,-.025,3,.08,.05,3,'steel');
-        }
-      } else {
-        box('shell',0,0,.42,20,.2,.32,'shell');
-        box('shell',0,0,.42,.2,8,.32,'shell');
-        if(!top) {
-          for(const [x,y] of [[0,0],[19.84,0],[0,7.84],[19.84,7.84]])box('shell',x,y,.42,.16,.16,9.08,'steel');
-          box('shell',0,7.84,9.32,20,.16,.18,'steel');
-        }
-        box('entry',-.09,2.5,.43,.1,3,.12,'dark');
-      }
-      frontWindows.forEach(win=>box('windows',win.x,-.72,2.94,win.w,.94,.12,'steel'));
-      if(model==='A') {
-        components=['shell','windows','entry','coffee','ice','refrigeration','oven','wash','work','services'];
-        counter('work',2,.44,16.5);
-        counter('work',2,5.56,9.5);
-        box('coffee',4.1,.65,3.07,2.7,1.35,1.15,'beverage');
-        box('coffee',4.25,.58,3.36,2.4,.1,.13,'steel');
-        box('coffee',4.3,.95,4.22,.16,.42,.18,'dark');
-        box('coffee',6.4,.95,4.22,.16,.42,.18,'dark');
-        box('coffee',7.1,.8,3.07,.6,.7,1.15,'dark');
-        box('coffee',7.85,.8,3.07,.6,.7,1.15,'dark');
-        box('work',13.4,.8,3.07,.8,.65,.2,'dark');
-        box('work',13.5,1,3.27,.55,.12,.6,'dark');
-        box('ice',3,5.54,.48,2,2.04,2.45,'beverage');
-        box('ice',3.1,5.5,2.2,1.8,.05,.4,'dark');
-        box('refrigeration',5.3,5.54,.48,3,2.04,2.45,'steel');
-        for(const x of [5.45,6.95])box('refrigeration',x,5.49,1.95,.1,.06,.58,'dark');
-        box('oven',9.2,5.7,3.07,1.8,1.65,1.25,'hot');
-        box('oven',9.35,5.64,3.3,1.5,.08,.78,'dark');
-        counter('wash',12,5.56,6.0);
-        for(const x of [12.2,14.1,16])sink(x,5.56,1.7);
-        sink(18.15,5.56,1.25);
-        if(roof)box('services',16.7,5.8,9.52,2.3,1.5,.85,'steel');
-      } else {
-        components=['shell','windows','entry','cookline','hood','refrigeration','wash','work','services'];
-        counter('work',5.5,.44,6.5,1.5);
-        box('cookline',4,5.06,.48,3,2.5,2.55,'steel');
-        box('cookline',4,5.06,3.03,3,2.5,.12,'hot');
-        for(const x of [4.5,5.7]) for(const y of [5.45,6.55])box('cookline',x,y,3.17,.65,.65,.07,'dark');
-        box('cookline',7.1,5.06,.48,1.85,2.5,2.55,'steel');
-        box('cookline',7.12,5.1,3.04,1.81,2.4,.12,'hot');
-        box('cookline',9.1,5.06,.48,1.85,2.5,2.55,'steel');
-        box('cookline',9.2,5.25,3.04,1.65,1.75,.08,'dark');
-        box('cookline',9.3,5.35,3.14,.65,1.5,.25,'hot');
-        box('cookline',10.07,5.35,3.14,.65,1.5,.25,'hot');
-        if(!top) {
-          box('hood',3.5,4.23,6.45,8,3.33,1.1,'steel');
-          box('hood',3.6,4.18,6.47,7.8,.09,.27,'dark');
-          box('hood',6.5,6,7.55,1.7,1.5,roof?2.55:1.25,'steel');
-        }
-        if(roof) { box('hood',6.1,5.65,10.1,2.5,2.2,.75,'steel'); box('hood',10,5.7,9.52,2.8,1.65,.9,'steel'); }
-        counter('work',11.5,5.56,2.5);
-        sink(11.7,5.56,2.1);
-        box('refrigeration',14.5,5.06,.48,3,2.5,6,'steel');
-        box('refrigeration',14.65,5.02,3,.08,.08,1.1,'dark');
-        box('refrigeration',16.1,5.02,3,.08,.08,1.1,'dark');
-        counter('wash',12.5,.44,6.6);
-        for(const x of [12.65,14.45,16.25])sink(x,.44,1.6);
-        sink(18.05,.44,1.15);
-        if(roof)box('services',16.6,5.8,9.52,2.3,1.5,.85,'steel');
-      }
-      if(!components.includes(selected))selected='shell';
-    }
-    function setInspect() {
-      inspect.replaceChildren(...components.map(id=>{const option=document.createElement('option');option.value=id;option.textContent=descriptions[id][0];return option;}));
-      inspect.value=selected;
-      detail.textContent=descriptions[selected][0]+': '+descriptions[selected][1];
-    }
-    function worldProjection(p) {
-      const angle=view==='plan'?0:yaw;
-      const elev=view==='plan'?Math.PI/2:elevation;
-      const X=p[0]-10,Y=p[1]-4,Z=p[2]-4.5;
-      const u=Math.cos(angle)*X-Math.sin(angle)*Y;
-      const q=Math.sin(angle)*X+Math.cos(angle)*Y;
-      return [u,-Math.sin(elev)*q-Math.cos(elev)*Z,Math.cos(elev)*q-Math.sin(elev)*Z];
-    }
-    function render() {
-      cancelAnimationFrame(animation); animation=0;
-      const width=Math.max(280,scene.clientWidth),height=scene.clientHeight||430;
-      scene.setAttribute('viewBox',`0 0 ${width} ${height}`);
-      const boundary=[];
-      for(const x of [-1.5,21.5])for(const y of [-1.8,9.3])for(const z of [0,view==='exterior'?11:9.5])boundary.push(worldProjection([x,y,z]));
-      const minX=Math.min(...boundary.map(p=>p[0])),maxX=Math.max(...boundary.map(p=>p[0]));
-      const minY=Math.min(...boundary.map(p=>p[1])),maxY=Math.max(...boundary.map(p=>p[1]));
-      const scale=Math.min((width-28)/(maxX-minX),(height-38)/(maxY-minY));
-      const project=p=>{const r=worldProjection(p);return [(r[0]-(minX+maxX)/2)*scale+width/2,(r[1]-(minY+maxY)/2)*scale+height/2,r[2]];};
-      const faces=[];
-      const angle=view==='plan'?0:yaw,elev=view==='plan'?Math.PI/2:elevation;
-      const towardViewer=[-Math.cos(elev)*Math.sin(angle),-Math.cos(elev)*Math.cos(angle),Math.sin(elev)];
-      const definitions=[{v:[0,1,2,3],tone:12,n:[0,0,-1]},{v:[4,7,6,5],tone:0,n:[0,0,1]},{v:[0,4,5,1],tone:5,n:[0,-1,0]},{v:[1,5,6,2],tone:11,n:[1,0,0]},{v:[2,6,7,3],tone:16,n:[0,1,0]},{v:[3,7,4,0],tone:8,n:[-1,0,0]}];
-      boxes.forEach(b=>{
-        const points=[[b.x,b.y,b.z],[b.x+b.w,b.y,b.z],[b.x+b.w,b.y+b.d,b.z],[b.x,b.y+b.d,b.z],[b.x,b.y,b.z+b.h],[b.x+b.w,b.y,b.z+b.h],[b.x+b.w,b.y+b.d,b.z+b.h],[b.x,b.y+b.d,b.z+b.h]];
-        definitions.forEach(f=>{
-          if(f.n.reduce((sum,n,i)=>sum+n*towardViewer[i],0)<=.000001)return;
-          const corners=f.v.map(i=>points[i]);
-          const edgeA=corners[1].map((n,i)=>n-corners[0][i]);
-          const edgeB=corners[3].map((n,i)=>n-corners[0][i]);
-          const countA=Math.max(1,Math.ceil(Math.hypot(...edgeA)/1.5));
-          const countB=Math.max(1,Math.ceil(Math.hypot(...edgeB)/1.5));
-          const at=(u,v)=>project(corners[0].map((n,i)=>n+edgeA[i]*u+edgeB[i]*v));
-          for(let a=0;a<countA;a++)for(let c=0;c<countB;c++) {
-            const v=[at(a/countA,c/countB),at((a+1)/countA,c/countB),at((a+1)/countA,(c+1)/countB),at(a/countA,(c+1)/countB)];
-            const borders=[];
-            if(c===0)borders.push([v[0],v[1]]);
-            if(a===countA-1)borders.push([v[1],v[2]]);
-            if(c===countB-1)borders.push([v[2],v[3]]);
-            if(a===0)borders.push([v[3],v[0]]);
-            faces.push({id:b.id,points:v,borders,depth:v.reduce((sum,p)=>sum+p[2],0)/4,material:b.material,tone:f.tone});
-          }
-        });
-      });
-      faces.sort((a,b)=>b.depth-a.depth);
-      const frag=document.createDocumentFragment();
-      faces.forEach(f=>{
-        const selectedFace=f.id===selected&&selected!=='shell';
-        const base=selectedFace?'color-mix(in srgb,var(--viz-series-1) 40%,var(--background))':monochromeMaterials[f.material];
-        const fill=selectedFace?'#6da7d0':finish==='realistic'?'url(#mat-'+f.material+')':(f.tone?`color-mix(in srgb,var(--foreground) ${f.tone}%,${base})`:base);
-        const el=svg('polygon',{points:f.points.map(p=>`${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' '),fill,stroke:fill,'stroke-width':.45,'stroke-linejoin':'round','data-component':f.id,'data-selected':selectedFace,'data-tooltip':descriptions[f.id][0]});
-        el.setAttribute('aria-label',descriptions[f.id][0]);frag.appendChild(el);
-        if(f.borders.length) {
-          const path=f.borders.map(edge=>`M${edge[0][0].toFixed(2)} ${edge[0][1].toFixed(2)}L${edge[1][0].toFixed(2)} ${edge[1][1].toFixed(2)}`).join(' ');
-          frag.appendChild(svg('path',{d:path,fill:'none','class':'kc-face','data-component':f.id,'data-selected':selectedFace,'data-tooltip':descriptions[f.id][0]}));
-        }
-      });
-      faceLayer.replaceChildren(frag);
-      const ground=document.createDocumentFragment();
-      for(let x=-1;x<=21;x+=2){const a=project([x,-1.2,-.05]),b=project([x,9.2,-.05]);ground.appendChild(svg('path',{d:`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`,'class':'kc-ground'}));}
-      for(let y=0;y<=8;y+=2){const a=project([-1,y,-.05]),b=project([21,y,-.05]);ground.appendChild(svg('path',{d:`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`,'class':'kc-ground'}));}
-      groundLayer.replaceChildren(ground);
-      const dims=document.createDocumentFragment();
-      const a=project([0,-1.3,0]),b=project([20,-1.3,0]);
-      dims.appendChild(svg('path',{d:`M${a[0]} ${a[1]-4}v8M${a[0]} ${a[1]}L${b[0]} ${b[1]}M${b[0]} ${b[1]-4}v8`,'class':'kc-dim'}));
-      const text=svg('text',{x:(a[0]+b[0])/2,y:Math.min(height-5,(a[1]+b[1])/2+18),'text-anchor':'middle'});text.textContent='20 ft';dims.appendChild(text);
-      if(width>440&&view==='plan') {
-        const c=project([20.7,0,0]),d=project([20.7,8,0]);
-        dims.appendChild(svg('path',{d:`M${c[0]-4} ${c[1]}h8M${c[0]} ${c[1]}L${d[0]} ${d[1]}M${d[0]-4} ${d[1]}h8`,'class':'kc-dim'}));
-        const t=svg('text',{x:Math.min(width-25,c[0]+18),y:(c[1]+d[1])/2+4,'text-anchor':'middle'});t.textContent='8 ft';dims.appendChild(t);
-      }
-      dimensionLayer.replaceChildren(dims);
-      title.textContent=`${model==='A'?'Coffee kiosk':'Hot kitchen'}, preliminary three-dimensional ${view==='plan'?'top plan':view}`;
-      scene.dataset.model=model;scene.dataset.view=view;scene.dataset.yaw=yaw.toFixed(3);
-    }
-    function scheduleRender(){if(!animation)animation=requestAnimationFrame(render);}
-    function rebuild(){makeGeometry();setInspect();render();}
-    root.querySelectorAll('button[data-model]').forEach(button=>button.addEventListener('click',()=>{
-      model=button.dataset.model;selected='shell';
-      root.querySelectorAll('button[data-model]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-      rebuild();
-    }));
-    viewControl.addEventListener('change',()=>{view=viewControl.value;rebuild();});
-    finishControl.addEventListener('change',()=>{finish=finishControl.value;render();});
-    inspect.addEventListener('change',()=>{selected=inspect.value;detail.textContent=descriptions[selected][0]+': '+descriptions[selected][1];render();});
-    root.querySelectorAll('[data-rotate]').forEach(button=>button.addEventListener('click',()=>{
-      if(view==='plan'){view='cutaway';viewControl.value=view;makeGeometry();}
-      yaw+=Number(button.dataset.rotate)*Math.PI/10;render();
-    }));
-    scene.addEventListener('pointerdown',event=>{
-      pointer={id:event.pointerId,x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,component:event.target.closest('[data-component]')?.dataset.component};dragged=false;scene.setPointerCapture(event.pointerId);
-    });
-    scene.addEventListener('pointermove',event=>{
-      if(!pointer){const id=event.target.closest('[data-component]')?.dataset.component;hoverLabel.textContent=id?descriptions[id][0]:'Drag to orbit · Select a component to inspect';}
-      if(!pointer||pointer.id!==event.pointerId)return;
-      if(Math.hypot(event.clientX-pointer.startX,event.clientY-pointer.startY)>4)dragged=true;
-      if(dragged){
-        if(view==='plan'){view='cutaway';viewControl.value=view;makeGeometry();}
-        yaw+=(event.clientX-pointer.x)*.008;
-        elevation=Math.max(.18,Math.min(1.35,elevation+(event.clientY-pointer.y)*.006));
-        scheduleRender();
-      }
-      pointer.x=event.clientX;pointer.y=event.clientY;
-    });
-    scene.addEventListener('pointerup',event=>{
-      if(!dragged&&pointer?.component){selected=pointer.component;inspect.value=selected;detail.textContent=descriptions[selected][0]+': '+descriptions[selected][1];render();}
-      pointer=null;
-    });
-    scene.addEventListener('pointercancel',()=>{pointer=null;});
-    scene.addEventListener('pointerleave',()=>{hoverLabel.textContent='Drag to orbit · Select a component to inspect';});
-    new ResizeObserver(scheduleRender).observe(scene);
-    rebuild();
-  })();
+  }
   </script>
-</div>
+  <script type="module" src="./app.js?v=2"></script>
+  <script>
+  window.addEventListener('error',function(event){
+    const loading=document.getElementById('loading');
+    if(loading&&!loading.hidden)loading.textContent='The 3D viewer could not load. Check your connection and try refreshing in Safari or Chrome.';
+  });
+  </script>
+</head>
+<body>
+<header>
+  <div class="wrap topline">
+    <div class="brand"><span class="brand-mark">⌂</span> MODULAR KITCHEN STUDIO</div>
+    <div class="top-note">PRODUCT CONCEPT / DECEMBER 2026</div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Explore the possibilities</p>
+      <h1>Compact footprint.<br>Full commercial capability.</h1>
+      <p class="headline-sub">See the concept before it’s built. Rotate a full 3D commercial kitchen, view the equipment inside and compare realistic materials against a clean design study.</p>
+    </div>
+    <div class="hero-facts">
+      <div class="fact"><strong>20 ft</strong><small>Nominal container length</small></div>
+      <div class="fact"><strong>2 concepts</strong><small>Coffee + hot-food service</small></div>
+    </div>
+  </section>
 
-<section class="assumptions" aria-labelledby="assumptions-title"><h3 id="assumptions-title">What this concept shows</h3>
-<p>These are schematic product studies for conversations with prospective operators. They show a possible relationship between service openings, work areas and equipment inside a 20-foot container shell.</p>
-<ul><li>Model A explores a coffee and beverage kiosk. The source proposes two service windows and a ventless oven; espresso, ice and refrigeration equipment shown here are placeholders.</li><li>Model B explores a hot-food kitchen. The source proposes an eight-foot Type I hood, makeup air, fire suppression, gas cooking and sink zones. Equipment and roof components are illustrative.</li><li>The 20 × 8 × 9.5 ft dimensions describe the nominal shell. Roof equipment can increase the finished transport envelope. No verified usable interior area or aisle dimensions are asserted.</li><li>The $150,000–$180,000 range is the research target for each kitchen, including intended appliance packages. Delivery, installation, site work and the optional commercial restroom are separate. Figures are not binding quotes.</li><li>This is not a construction drawing, engineered model, approval, price quote, order form or promise of delivery. Menu, site conditions, utility capacity, accessibility, ventilation and equipment clearances require professional review.</li></ul>
-<p class="text-small text-muted">Basis: founder-supplied California HCD Modular Kitchen Business Plan &amp; Executive Summary, preliminary launch brief, and the founder’s updated price target. This concept viewer uses no external libraries or network connections.</p>
-</section></main></body></html>
+  <section class="studio" aria-label="Interactive three-dimensional modular kitchen explorer">
+    <div class="controls">
+      <div class="control model-control">
+        <div class="control-label">Choose a kitchen</div>
+        <div class="segment" role="group" aria-label="Kitchen model">
+          <button type="button" data-model="A" aria-pressed="true">A · Coffee kiosk</button>
+          <button type="button" data-model="B" aria-pressed="false">B · Hot kitchen</button>
+        </div>
+      </div>
+      <div class="control">
+        <div class="control-label">Camera</div>
+        <div class="segment" role="group" aria-label="3D camera view">
+          <button type="button" data-view="exterior" aria-pressed="true">Exterior</button>
+          <button type="button" data-view="cutaway" aria-pressed="false">Cutaway</button>
+          <button type="button" data-view="interior" aria-pressed="false">Interior</button>
+          <button type="button" data-view="plan" aria-pressed="false">Plan</button>
+        </div>
+      </div>
+      <div class="control controls-right">
+        <div class="control-label">Materials</div>
+        <div class="segment" role="group" aria-label="Material rendering">
+          <button type="button" data-finish="realistic" aria-pressed="true">Realistic</button>
+          <button type="button" data-finish="clay" aria-pressed="false">Monotone</button>
+        </div>
+      </div>
+    </div>
+    <div class="viewer">
+      <div id="viewport" role="img" aria-label="Interactive Three.js model: touch or drag to rotate; pinch or scroll to zoom"></div>
+      <div class="loader" id="loading" role="status">Preparing real 3D model and materials…</div>
+      <div class="badge viewer-title">
+        <strong id="model-title">MODEL A · COFFEE KIOSK</strong>
+        <small id="model-subtitle">Two service openings</small>
+      </div>
+      <div class="viewer-actions">
+        <button class="icon-btn" id="reset" type="button" title="Reset the camera">Reset view</button>
+        <button class="icon-btn" id="fullscreen" type="button" title="View larger">⛶ Fullscreen</button>
+      </div>
+      <div class="badge viewer-info" id="view-info">Exterior · drag to rotate the kitchen</div>
+      <div class="badge viewer-help">Drag to orbit<br>Pinch to zoom</div>
+    </div>
+    <div class="bottom-panel">
+      <div class="panel-cell"><div class="kicker">Intended use</div><strong id="spec-application">Coffee / espresso / beverage service</strong><p>Preliminary plan based on a 20-foot high-cube shell.</p></div>
+      <div class="panel-cell"><div class="kicker">Equipment</div><strong id="spec-equipment">Espresso, sinks and refrigeration</strong><p>Appliances are intended to be included in the final product scope.</p></div>
+      <div class="panel-cell"><div class="kicker">Key detail</div><strong id="spec-note">Two service windows and a staff entry</strong><p>Specific configurations require engineering and site review.</p></div>
+    </div>
+  </section>
+  <p class="smallnote">Concept study only, not an approved design or offer for sale. The $150,000–$180,000 per-kitchen target is preliminary and includes an intended appliance package; final equipment selection, pricing and approvals are not yet established. Freight, site work, installation and optional commercial restroom would be scoped separately. Material finishes, appliance shapes, clearances, utility sizes and construction details shown are illustrative.</p>
+</main>
+<footer class="wrap footer">
+  <span>INTERACTIVE 3D STUDY · Powered by Three.js</span>
+  <span><b>Considering a site?</b> <a href="mailto:sari3@sari3.io?subject=Modular%20kitchen%20concept%20inquiry">Discuss your project</a></span>
+</footer>
+</body>
+</html>
