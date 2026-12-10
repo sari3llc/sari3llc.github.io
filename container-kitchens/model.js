@@ -197,7 +197,7 @@ export function buildKitchen(THREE,model,mats) {
   function sink(group,x,z,w=.40){
     p(group,'brushed',x,1.51,z,w+.08,.06,.55);
     p(group,'dark',x,1.535,z,w-.06,.011,.37);
-    p(group,'steel',x,1.48,z,w-.09,.018,.34);
+    p(group,'metal',x,1.48,z,w-.09,.018,.34);
     wire(group,'chrome',[[x,1.55,z-.25],[x,1.74,z-.25],[x,1.78,z-.06],[x,1.68,z+.05]],.012);
     c(group,'chrome',x-.13,1.57,z-.24,.026,.026,.025);
   }
