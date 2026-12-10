@@ -88,7 +88,7 @@ export function buildKitchen(THREE,model,mats) {
     const m=new THREE.Mesh(new THREE.TorusGeometry(inner,tube,6,20),mats.realistic[key]);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.userData.key=key;parent.add(m);return m;
   };
   const shade=(parent,x,z,y)=>{
-    p(parent,'led',x,y,z,.65,.035,.065);const light=new THREE.PointLight(0xffead0,7,4,2);light.position.set(x,y-.08,z);parent.add(light);
+    p(parent,'led',x,y,z,.65,.035,.065);if(parent===interior&&Math.abs(x)<1.5){const light=new THREE.PointLight(0xffead0,3.4,3.5,2);light.position.set(x,y-.10,z);parent.add(light);}
   };
   const label=(parent,msg,x,y,z,width=.48,height=.09)=>{
     const cvs=document.createElement('canvas');cvs.width=512;cvs.height=96;
